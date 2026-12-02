@@ -26,3 +26,10 @@ This library makes one decision: a wall-clock time is an integer number of minut
 ## The awkward edge
 
 Offsets are signed, and a mixed-sign offset is applied as a single net delta. `add(12, 0, -1, 30)` means "minus one hour, plus thirty minutes", i.e. a net change of -30 minutes, and returns `11:30`. It does not apply the two parts as separate wraps. That is the only reading that keeps `add` and `subtract` consistent: `subtract(t, h, m)` is exactly `add(t, -h, -m)`.
+
+## Design notes
+
+The window stores values eagerly rather than keeping running aggregates. Running
+sums drift with floating point over long streams, and recomputing from a small
+buffer is cheap enough that the drift is not worth the speed.
+
